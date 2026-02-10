@@ -1,9 +1,7 @@
 
-import React, { useEffect, useState } from 'react';
-// Fixed: CATEGORY_MAPPINGS and DIRECTIONS are exported from constants.ts
+import React from 'react';
 import { QuizResult } from '../types';
-import { CATEGORY_MAPPINGS, DIRECTIONS } from '../constants';
-import { getCareerAdvice } from '../services/gemini';
+import { CATEGORY_MAPPINGS } from '../constants';
 
 interface ResultProps {
   result: QuizResult;
@@ -11,19 +9,6 @@ interface ResultProps {
 }
 
 export const Result: React.FC<ResultProps> = ({ result, onRestart }) => {
-  const [advice, setAdvice] = useState<string>('');
-  const [loadingAdvice, setLoadingAdvice] = useState(true);
-
-  useEffect(() => {
-    const fetchAdvice = async () => {
-      setLoadingAdvice(true);
-      const text = await getCareerAdvice(result.topCategories, result.scores);
-      setAdvice(text || '');
-      setLoadingAdvice(false);
-    };
-    fetchAdvice();
-  }, [result]);
-
   return (
     <div className="space-y-6 animate-in fade-in duration-700">
       <div className="glass-card p-8 rounded-3xl shadow-xl text-center">
@@ -35,26 +20,12 @@ export const Result: React.FC<ResultProps> = ({ result, onRestart }) => {
         <h1 className="text-3xl font-extrabold text-slate-800 mb-2">Твой результат готов!</h1>
         <p className="text-slate-500 mb-8">Мы проанализировали твои ответы и подобрали наиболее подходящие направления.</p>
         
-        <div className="flex flex-wrap justify-center gap-2 mb-8">
+        <div className="flex flex-wrap justify-center gap-2">
           {result.topCategories.map(cat => (
             <span key={cat} className="px-4 py-2 bg-indigo-50 text-indigo-700 rounded-full text-sm font-semibold border border-indigo-100">
               {CATEGORY_MAPPINGS.find(m => m.letter === cat)?.label}
             </span>
           ))}
-        </div>
-
-        <div className="bg-slate-50 rounded-2xl p-6 text-left border border-slate-100 mb-8">
-          <h3 className="text-sm font-bold text-indigo-600 uppercase tracking-widest mb-3 flex items-center">
-            <svg className="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" /></svg>
-            Совет от ИИ
-          </h3>
-          {loadingAdvice ? (
-            <div className="flex space-x-2 animate-pulse">
-              <div className="h-4 bg-slate-200 rounded w-full"></div>
-            </div>
-          ) : (
-            <p className="text-slate-700 leading-relaxed italic">"{advice}"</p>
-          )}
         </div>
       </div>
 
